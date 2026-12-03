@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dot · Microsoft 365 Local Companion</title>
+  <style>
+    :root {
+      --bg: #141311;
+      --card: #1f1e1b;
+      --surface: #2a2925;
+      --surface-hover: #34322d;
+      --border: #33312c;
+      --text: #f4f3ef;
+      --muted: #9e9b93;
+      --green: #22c55e;
+      --azure: #38bdf8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #23211d 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .layout {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .dot-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .dot-avatar {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      animation: float 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 6px 14px rgba(255, 255, 255, 0.14));
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .dot-title h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-cloud {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--azure);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .dot-title p {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.15s, border-color 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: #4a4740;
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+    .section-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 16px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .device-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      margin-bottom: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .device-item:hover {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    .device-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .icon-wrap {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .status-dot {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2px solid var(--card);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+    .device-name { font-size: 0.92rem; font-weight: 600; }
+    .device-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .toggle-btn {
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .toggle-btn.active {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .badge-fail { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .activity-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .activity-list li {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      line-height: 1.4;
+    }
+    .activity-list time { color: #6e6c65; font-family: Consolas, monospace; flex-shrink: 0; }
+
+    /* Rechte Spalte: Lokaler KI-Chat */
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+    }
+    .chat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .chat-head h2 { margin: 0; font-size: 1.05rem; }
+    .chat-head small { color: var(--muted); font-size: 0.8rem; }
+    .chat-messages {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 390px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 14px;
+    }
+    .msg {
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      max-width: 88%;
+      white-space: pre-wrap;
+    }
+    .msg-dot {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+    }
+    .msg-meta {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-form input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .chat-form input:focus { border-color: var(--azure); }
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      font-size: 0.76rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: #524f47; }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Linke Karte: Dot Presence & Microsoft Cloud Geräte -->
+    <aside class="card">
+      <div class="dot-header">
+        <svg class="dot-avatar" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Dot Avatar">
+          <path d="M20 50C12.5 50 7 44.5 7 37.5C7 32.8 9.8 28.7 13.9 26.8C13.3 25.2 13 23.4 13 21.6C13 14.1 19.1 8 26.6 8C30.4 8 33.8 9.5 36.3 12C38.4 10.6 41 9.8 43.8 9.8C51.2 9.8 57.2 15.8 57.2 23.2C57.2 25.1 56.8 26.9 56.1 28.5C59.1 30.8 61 34.4 61 38.4C61 45 55.6 50.4 49 50.4C46.4 50.4 44 49.6 42 48.2C39.3 51.2 35.4 53 31 53C26.9 53 23.1 51.3 20.5 48.6L20 50Z" fill="url(#dotGrad)"/>
+          <ellipse cx="26" cy="29" rx="2.6" ry="4.6" fill="#1b1a17"/>
+          <ellipse cx="38" cy="29" rx="2.6" ry="4.6" fill="#1b1a17"/>
+          <defs>
+            <linearGradient id="dotGrad" x1="10" y1="8" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#d8d6cf"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="dot-title">
+          <h1>Dot <span class="pill-cloud" id="cloud-mode-pill">M365</span></h1>
+          <p id="last-active-text">Zuletzt aktiv: wird geladen...</p>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <a class="btn" href="https://teams.microsoft.com" target="_blank" rel="noopener">
+          <span>💬</span> Teams
+        </a>
+        <button class="btn btn-primary" id="sync-btn" type="button">
+          <span>☁️</span> Cloud-Sync
+        </button>
+      </div>
+
+      <div class="section-label">
+        <span>Computer von deinem Dot</span>
+        <span id="tenant-label" style="color: var(--azure); font-size: 0.74rem;">Microsoft Cloud</span>
+      </div>
+
+      <div class="device-item" id="local-device-row">
+        <div class="device-left">
+          <div class="icon-wrap">
+            <span>💻</span>
+            <span class="status-dot"></span>
+          </div>
+          <div>
+            <div class="device-name" id="local-name">Dieser Computer</div>
+            <div class="device-sub" id="local-sub">Dieser Computer · Kein Zugriff</div>
+          </div>
+        </div>
+        <button class="toggle-btn" id="access-toggle" type="button">Freigeben</button>
+      </div>
+
+      <div class="section-label">
+        <span>Microsoft 365 / Azure Geräte</span>
+        <span id="cloud-count">0</span>
+      </div>
+      <div id="cloud-devices"></div>
+
+      <div class="section-label"><span>Letzte Aktivität</span></div>
+      <ul class="activity-list" id="activity-list"></ul>
+    </aside>
+
+    <!-- Rechte Karte: Privater Offline-KI-Chat (Ollama) -->
+    <main class="card chat-card">
+      <div class="chat-head">
+        <div>
+          <h2>Lokaler KI-Assistent (Ollama)</h2>
+          <small>100 % lokal · Verbunden mit M365-Gerätekontext · Human-in-the-Loop</small>
+        </div>
+        <span class="pill-cloud" id="model-pill">qwen2.5:7b</span>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg msg-dot">
+          Hallo! Ich bin dein lokaler <strong>Dot</strong>-Companion für Windows &amp; Microsoft Cloud.<br>
+          Frag mich z. B. nach deinem Compliance-Status, nicht-konformen Intune-Geräten oder PowerShell-Prüfbefehlen.
+          <span class="msg-meta">System · Bereit</span>
+        </div>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="chip" type="button" data-q="Welche Intune-Geräte sind aktuell nicht konform und was sollte ich prüfen?">Non-Compliant prüfen</button>
+        <button class="chip" type="button" data-q="Warum ist der Sicherheitsmodus 'Kein Zugriff' für lokale KI-Agenten sinnvoll?">Security &amp; NIS-2</button>
+        <button class="chip" type="button" data-q="Gib mir einen PowerShell-Befehl zum Prüfen des Intune-Sync-Status.">Intune-Sync-Befehl</button>
+      </div>
+
+      <form class="chat-form" id="chat-form">
+        <input id="chat-input" type="text" placeholder="Frag Dot zu deinem PC oder Microsoft 365..." autocomplete="off" required>
+        <button class="btn btn-primary" type="submit" id="send-btn">Senden</button>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    let currentAccess = 'no_access';
+
+    async function refreshStatus() {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+
+      document.getElementById('last-active-text').textContent = `Zuletzt aktiv: ${data.last_active} Uhr`;
+      document.getElementById('model-pill').textContent = data.model;
+
+      // Lokales Gerät
+      currentAccess = data.local_device.access_mode;
+      document.getElementById('local-name').textContent = data.local_device.name;
+      document.getElementById('local-sub').textContent = `Dieser Computer · ${data.local_device.access_text}`;
+
+      const toggleBtn = document.getElementById('access-toggle');
+      if (currentAccess === 'read_only') {
+        toggleBtn.textContent = 'Nur Lesen';
+        toggleBtn.classList.add('active');
+      } else {
+        toggleBtn.textContent = 'Gesperrt';
+        toggleBtn.classList.remove('active');
+      }
+
+      // Microsoft Cloud Geräte
+      const cloud = data.cloud;
+      document.getElementById('cloud-mode-pill').textContent = cloud.mode === 'live' ? 'M365 Live' : 'M365 Demo';
+      document.getElementById('tenant-label').textContent = cloud.tenant_user;
+      document.getElementById('cloud-count').textContent = `${cloud.devices.length} Geräte`;
+
+      const cloudContainer = document.getElementById('cloud-devices');
+      cloudContainer.innerHTML = '';
+      for (const dev of cloud.devices) {
+        const isOk = dev.compliance === 'compliant';
+        const el = document.createElement('div');
+        el.className = 'device-item';
+        el.innerHTML = `
+          <div class="device-left">
+            <div class="icon-wrap">
+              <span>${dev.source.includes('Azure') ? '☁️' : '🖥️'}</span>
+              <span class="status-dot"></span>
+            </div>
+            <div>
+              <div class="device-name">${dev.name}</div>
+              <div class="device-sub">${dev.os} · ${dev.source}</div>
+            </div>
+          </div>
+          <span class="badge ${isOk ? 'badge-ok' : 'badge-fail'}">${isOk ? 'Compliant' : 'Prüfen'}</span>
+        `;
+        cloudContainer.appendChild(el);
+      }
+
+      // Aktivitäten
+      const actList = document.getElementById('activity-list');
+      actList.innerHTML = '';
+      for (const act of data.activities) {
+        const li = document.createElement('li');
+        li.innerHTML = `<time>${act.time}</time><span>${act.text}</span>`;
+        actList.appendChild(li);
+      }
+    }
+
+    document.getElementById('access-toggle').addEventListener('click', async () => {
+      const nextMode = currentAccess === 'no_access' ? 'read_only' : 'no_access';
+      await fetch('/api/access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ access_mode: nextMode })
+      });
+      await refreshStatus();
+    });
+
+    document.getElementById('sync-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('sync-btn');
+      btn.textContent = '⏳ Sync...';
+      await fetch('/api/sync', { method: 'POST' });
+      await refreshStatus();
+      btn.innerHTML = '<span>☁️</span> Cloud-Sync';
+    });
+
+    function appendMessage(text, role, meta = '') {
+      const box = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = `msg ${role === 'user' ? 'msg-user' : 'msg-dot'}`;
+      div.textContent = text;
+      if (meta) {
+        const span = document.createElement('span');
+        span.className = 'msg-meta';
+        span.textContent = meta;
+        div.appendChild(span);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendQuestion(q) {
+      appendMessage(q, 'user');
+      const sendBtn = document.getElementById('send-btn');
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q })
+        });
+        const data = await res.json();
+        appendMessage(data.reply || data.error, 'dot', data.provider || 'Dot');
+        await refreshStatus();
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Senden';
+      }
+    }
+
+    document.getElementById('chat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      await sendQuestion(q);
+    });
+
+    document.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => sendQuestion(chip.dataset.q));
+    });
+
+    refreshStatus();
+  </script>
+</body>
+</html>
