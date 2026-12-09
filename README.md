@@ -58,5 +58,4 @@ python -m unittest discover -s tests -v
 
 ## Autor
 
-**Jan Behrend** – Angehender Fachinformatiker für Systemintegration (FISI)  
-Fokus: Microsoft Intune, Entra ID, Azure, PowerShell, NIS-2-Security & lokale KI-Automatisierung.
+**Jan Behrend** – [github.com/behrend1998](https://github.com/behrend1998)
