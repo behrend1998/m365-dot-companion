@@ -12,15 +12,15 @@ Ein lokal gehosteter **IT-Desktop-Companion im modernen „Dot“-Design**, der 
 
 ---
 
-## Highlights & Sicherheitskonzept
+## Funktionen & Sicherheitskonzept
 
-* **Modernes Dark-Widget-UI:** Animierte Dot-Statuskarte, Quick-Actions (**Microsoft Teams** & **Cloud-Sync**), Geräte-Übersicht und Live-Aktivitäts-Feed.
-* **Explizite Zugriffskontrolle (*Least Privilege*):** Dein lokaler Computer startet standardmäßig im Modus **`Kein Zugriff`** und lässt sich per Klick transparent auf **`Nur Lesen`** umschalten – jeder Wechsel wird protokolliert.
-* **Microsoft Cloud Bridge (`src/graph_bridge.py`):**
-  * **Demo-Modus (Standard):** Läuft sofort ohne Tenant-Login mit realistischen Intune- & Azure-Geräten.
-  * **Live-Modus (Microsoft Graph):** Verbindet sich über Azure CLI (`M365_DOT_USE_AZ_CLI=1`) oder Bearer-Token (`MS_GRAPH_TOKEN`) mit `/v1.0/me` und `/v1.0/deviceManagement/managedDevices` – **keine Secrets im Code**.
-* **Lokale KI über Ollama (`src/ollama_bridge.py`):** Analysiert deinen Gerätestatus direkt lokal mit `qwen2.5:7b` (mit sauberem Offline-Fallback, falls Ollama nicht läuft).
-* **Zero Dependencies:** Nutzt ausschließlich die Python-Standardbibliothek (`http.server`, `urllib`, `json`).
+* **Übersichtliche dunkle Oberfläche:** Animierte Statuskarte, Schnellzugriffe (**Microsoft Teams** & **Cloud-Abgleich**), Geräte-Übersicht und Aktivitätsprotokoll.
+* **Explizite Zugriffskontrolle (*Minimalprinzip*):** Dein lokaler Computer startet standardmäßig im Modus **`Kein Zugriff`** und lässt sich per Klick transparent auf **`Nur Lesen`** umschalten – jeder Wechsel wird protokolliert.
+* **Anbindung an Microsoft Graph (`src/graph_bridge.py`):**
+  * **Demo-Modus (Standard):** Läuft sofort ohne Tenant-Anmeldung mit realistischen Intune- & Azure-Beispieldaten.
+  * **Live-Modus (Microsoft Graph):** Verbindet sich über die Azure CLI (`M365_DOT_USE_AZ_CLI=1`) oder ein Zugriffstoken (`MS_GRAPH_TOKEN`) mit `/v1.0/me` und `/v1.0/deviceManagement/managedDevices` – **keine Zugangsdaten im Code**.
+* **Lokale KI über Ollama (`src/ollama_bridge.py`):** Analysiert deinen Gerätestatus direkt lokal mit `qwen2.5:7b` (mit sauberem Offline-Ausweichmodus, falls Ollama nicht läuft).
+* **Keine externen Pakete nötig:** Nutzt ausschließlich die Python-Standardbibliothek (`http.server`, `urllib`, `json`).
 
 ---
 
