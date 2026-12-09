@@ -6,7 +6,9 @@
 ![Ollama](https://img.shields.io/badge/Local%20AI-Ollama-10b981)
 ![License](https://img.shields.io/badge/License-MIT-22c55e)
 
-Ein privater, lokal gehosteter **IT-Desktop-Companion im modernen „Dot“-Widget-Design**, der **Microsoft Cloud Services (Microsoft Graph / Intune / Azure)** mit einer **100 % lokalen KI (Ollama)** und transparenter **Geräte-Zugriffskontrolle** verbindet.
+Ein lokal gehosteter **IT-Desktop-Companion im modernen „Dot“-Design**, der **Microsoft Cloud Services (Microsoft Graph / Intune / Azure)** mit einer **100 % lokalen KI (Ollama)** und transparenter **Zugriffskontrolle** verbindet.
+
+> **Motivation:** Inspiriert von neuen KI-Companions wollte ich ausprobieren, wie sich so eine moderne Oberfläche mit klaren Sicherheitsprinzipien (BSI-Schutzziel **Vertraulichkeit**, explizite Freigabe `Kein Zugriff` ↔ `Nur Lesen` und lokale Datenverarbeitung über Ollama) im Windows-/Microsoft-365-Umfeld umsetzen lässt.
 
 ---
 
